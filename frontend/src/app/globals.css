@@ -1,0 +1,116 @@
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #0f0f12;
+  color: #e4e4e7;
+}
+
+a {
+  color: #a78bfa;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+input,
+textarea {
+  font: inherit;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.btn_primary {
+  background: #7c3aed;
+  color: white;
+}
+
+.btn_primary:hover {
+  background: #6d28d9;
+}
+
+.btn_secondary {
+  background: #27272a;
+  color: #e4e4e7;
+}
+
+.btn_secondary:hover {
+  background: #3f3f46;
+}
+
+.btn_danger {
+  background: #991b1b;
+  color: white;
+}
+
+.btn_danger:hover {
+  background: #b91c1c;
+}
+
+.form_group {
+  margin-bottom: 1rem;
+}
+
+.form_group label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  color: #a1a1aa;
+}
+
+.form_group input,
+.form_group textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  color: #e4e4e7;
+}
+
+.form_group input:focus,
+.form_group textarea:focus {
+  outline: none;
+  border-color: #7c3aed;
+}
+
+.form_group textarea {
+  min-height: 120px;
+  resize: vertical;
+}

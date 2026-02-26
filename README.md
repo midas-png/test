@@ -1,135 +1,91 @@
-# Turborepo starter
+# Personal Notes App
 
-This Turborepo starter is maintained by the Turborepo core team.
+Full-stack notes application: create, read, update, and delete notes. Includes user registration/login so notes are scoped per user.
 
-## Using this example
+- **Backend:** Node.js, Express, Prisma (PostgreSQL), JWT auth, Zod validation
+- **Frontend:** Next.js 14 (App Router), React
+- **Deployment:** Docker + docker-compose
 
-Run the following command:
+## Quick start with Docker
 
-```sh
-npx create-turbo@latest
+1. Clone the repo and go to the project folder.
+
+2. Create env file (optional; defaults work for local run):
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` if you want to set `JWT_SECRET` (recommended for production).
+
+3. Run everything:
+   ```bash
+   docker compose up --build
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000). Sign up, then create notes.
+
+- Frontend: http://localhost:3000  
+- Backend API: http://localhost:4000  
+- Health: http://localhost:4000/health  
+
+## Run without Docker (local dev)
+
+### Prerequisites
+
+- Node.js 20+
+- PostgreSQL 16 (or use Docker only for DB: `docker compose -f docker-compose.dev.yml up -d`)
+
+### Backend
+
+```bash
+cd backend
+cp ../.env.example .env
+# Set DATABASE_URL if needed, e.g. postgresql://notes:notes@localhost:5432/notes
+npm install
+npx prisma migrate deploy
+npm run dev
 ```
 
-## What's inside?
+API: http://localhost:4000
 
-This Turborepo includes the following packages/apps:
+### Frontend
 
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+```bash
+cd frontend
+npm install
+# Optional: create .env.local with NEXT_PUBLIC_API_URL=http://localhost:4000
+npm run dev
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+App: http://localhost:3000
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+## Environment variables
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+| Variable | Where | Description |
+|----------|--------|--------------|
+| `DATABASE_URL` | Backend | PostgreSQL connection string |
+| `PORT` | Backend | API port (default 4000) |
+| `JWT_SECRET` | Backend | Secret for JWT signing (set in production) |
+| `FRONTEND_URL` | Backend | Allowed CORS origin (e.g. http://localhost:3000) |
+| `NEXT_PUBLIC_API_URL` | Frontend | API base URL (e.g. http://localhost:4000) |
 
-### Develop
+Create `.env` from `.env.example` and fill in values. For Docker, you can rely on defaults in `docker-compose.yml` and only set `JWT_SECRET` in `.env` if you want.
 
-To develop all apps and packages, run the following command:
+## Scripts
 
-```
-cd my-turborepo
+**Backend** (`backend/`):
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+- `npm run dev` — start API with hot reload
+- `npm run build` / `npm start` — production build and run
+- `npm run db:generate` — generate Prisma client
+- `npm run db:push` — push schema (dev)
+- `npm run db:migrate` — run migrations (prod)
+- `npm test` — run tests
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+**Frontend** (`frontend/`):
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+- `npm run dev` — dev server
+- `npm run build` / `npm start` — production
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+## Optional: what could be improved
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+With more time: add request rate limiting and refresh tokens for auth; add E2E tests with Playwright; use React Query for caching and optimistic updates on the frontend.
