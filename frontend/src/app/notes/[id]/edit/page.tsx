@@ -16,10 +16,6 @@ export default function EditNotePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && !localStorage.getItem('token')) {
-      router.replace('/login');
-      return;
-    }
     getNote(id)
       .then((note) => {
         setTitle(note.title);

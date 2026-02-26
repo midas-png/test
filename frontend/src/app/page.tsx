@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { getNotes, deleteNote, type Note } from '@/lib/api';
+import { getNotes, deleteNote, logout, type Note } from '@/lib/api';
 
 export default function HomePage() {
   const router = useRouter();
@@ -12,11 +12,6 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.replace('/login');
-      return;
-    }
     getNotes()
       .then(setNotes)
       .catch((e) => {
@@ -36,8 +31,8 @@ export default function HomePage() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
+  const handleLogout = async () => {
+    await logout();
     router.replace('/login');
   };
 

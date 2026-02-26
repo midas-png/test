@@ -1,21 +1,14 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
-function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('token');
-}
-
-function getHeaders(includeAuth = true): HeadersInit {
-  const headers: HeadersInit = { 'Content-Type': 'application/json' };
-  const token = getToken();
-  if (includeAuth && token) headers['Authorization'] = `Bearer ${token}`;
-  return headers;
-}
+const defaultFetchOptions: RequestInit = {
+  credentials: 'include',
+  headers: { 'Content-Type': 'application/json' },
+};
 
 export async function register(email: string, password: string, name?: string) {
   const res = await fetch(`${API_BASE}/api/auth/register`, {
     method: 'POST',
-    headers: getHeaders(false),
+    ...defaultFetchOptions,
     body: JSON.stringify({ email, password, name }),
   });
   const data = await res.json().catch(() => ({}));
@@ -26,11 +19,35 @@ export async function register(email: string, password: string, name?: string) {
 export async function login(email: string, password: string) {
   const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: 'POST',
-    headers: getHeaders(false),
+    ...defaultFetchOptions,
     body: JSON.stringify({ email, password }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Login failed');
+  return data;
+}
+
+export async function logout() {
+  await fetch(`${API_BASE}/api/auth/logout`, {
+    method: 'POST',
+    ...defaultFetchOptions,
+  });
+}
+
+/** Returns current user if authenticated; throws if 401. */
+export async function getMe(): Promise<{ user: { id: string; email: string; name: string | null; createdAt: string } }> {
+  const res = await fetch(`${API_BASE}/api/auth/me`, defaultFetchOptions);
+  if (res.status === 401) throw new Error('Unauthorized');
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Failed to get user');
+  return data;
+}
+
+export async function getNotes(): Promise<Note[]> {
+  const res = await fetch(`${API_BASE}/api/notes`, defaultFetchOptions);
+  if (res.status === 401) throw new Error('Unauthorized');
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Failed to fetch notes');
   return data;
 }
 
@@ -43,16 +60,8 @@ export interface Note {
   updatedAt: string;
 }
 
-export async function getNotes(): Promise<Note[]> {
-  const res = await fetch(`${API_BASE}/api/notes`, { headers: getHeaders() });
-  if (res.status === 401) throw new Error('Unauthorized');
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Failed to fetch notes');
-  return data;
-}
-
 export async function getNote(id: string): Promise<Note> {
-  const res = await fetch(`${API_BASE}/api/notes/${id}`, { headers: getHeaders() });
+  const res = await fetch(`${API_BASE}/api/notes/${id}`, defaultFetchOptions);
   if (res.status === 401) throw new Error('Unauthorized');
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Failed to fetch note');
@@ -62,7 +71,7 @@ export async function getNote(id: string): Promise<Note> {
 export async function createNote(title: string, content: string): Promise<Note> {
   const res = await fetch(`${API_BASE}/api/notes`, {
     method: 'POST',
-    headers: getHeaders(),
+    ...defaultFetchOptions,
     body: JSON.stringify({ title, content }),
   });
   const data = await res.json().catch(() => ({}));
@@ -73,7 +82,7 @@ export async function createNote(title: string, content: string): Promise<Note> 
 export async function updateNote(id: string, title: string, content: string): Promise<Note> {
   const res = await fetch(`${API_BASE}/api/notes/${id}`, {
     method: 'PATCH',
-    headers: getHeaders(),
+    ...defaultFetchOptions,
     body: JSON.stringify({ title, content }),
   });
   const data = await res.json().catch(() => ({}));
@@ -84,7 +93,7 @@ export async function updateNote(id: string, title: string, content: string): Pr
 export async function deleteNote(id: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/notes/${id}`, {
     method: 'DELETE',
-    headers: getHeaders(),
+    ...defaultFetchOptions,
   });
   if (res.status === 401) throw new Error('Unauthorized');
   if (!res.ok) {

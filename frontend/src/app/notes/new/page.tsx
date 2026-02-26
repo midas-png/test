@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { createNote } from '@/lib/api';
+import { createNote, getNotes } from '@/lib/api';
 
 export default function NewNotePage() {
   const router = useRouter();
@@ -13,9 +13,7 @@ export default function NewNotePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && !localStorage.getItem('token')) {
-      router.replace('/login');
-    }
+    getNotes().catch(() => router.replace('/login'));
   }, [router]);
 
   const submit = async (e: React.FormEvent) => {

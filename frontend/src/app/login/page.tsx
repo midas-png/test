@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { login, register } from '@/lib/api';
+import { login, register, getMe } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +12,17 @@ export default function LoginPage() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    getMe()
+      .then(() => {
+        window.location.replace('/');
+      })
+      .catch(() => {
+        setCheckingAuth(false);
+      });
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,8 +32,7 @@ export default function LoginPage() {
       if (isRegister) {
         await register(email, password, name || undefined);
       } else {
-        const data = await login(email, password);
-        localStorage.setItem('token', data.token);
+        await login(email, password);
       }
       router.replace('/');
       router.refresh();
@@ -33,6 +42,14 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="container" style={{ maxWidth: '400px', paddingTop: '3rem' }}>
+        <p style={{ textAlign: 'center', color: '#a1a1aa' }}>Loading…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container" style={{ maxWidth: '400px', paddingTop: '3rem' }}>

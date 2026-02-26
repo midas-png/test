@@ -2,9 +2,9 @@
 
 Full-stack notes application: create, read, update, and delete notes. Includes user registration/login so notes are scoped per user.
 
-- **Backend:** Node.js, Express, Prisma (PostgreSQL), JWT auth, Zod validation
-- **Frontend:** Next.js 14 (App Router), React
-- **Deployment:** Docker + docker-compose
+- **Backend:** Node.js, Express, Prisma (PostgreSQL), JWT auth (httpOnly cookie), Zod validation
+- **Frontend:** Next.js 14 (App Router), React; auth via cookies (`credentials: 'include'`)
+- **Deployment:** Docker + docker-compose; optional `docker-compose.dev.yml` for DB-only local dev
 
 ## Quick start with Docker
 
@@ -32,7 +32,7 @@ Full-stack notes application: create, read, update, and delete notes. Includes u
 ### Prerequisites
 
 - Node.js 20+
-- PostgreSQL 16 (or use Docker only for DB: `docker compose -f docker-compose.dev.yml up -d`)
+- PostgreSQL 16 (or start only DB: `docker compose -f docker-compose.dev.yml up -d`)
 
 ### Backend
 
